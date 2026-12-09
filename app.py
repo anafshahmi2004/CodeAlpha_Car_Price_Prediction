@@ -50,65 +50,53 @@ except Exception as error:
     st.stop()
 
 
+
 # ============================================================
-# 3. CUSTOM CSS
+# CUSTOM CSS - AUTOVALUE
 # ============================================================
 
-st.markdown("""
+st.html("""
 <style>
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-
-/* =========================================
-   GLOBAL SETTINGS
-========================================= */
-
 :root {
-    --background: #080e1b;
-    --surface: #111d30;
-    --surface-light: #192941;
-    --border: #263b59;
+    --bg: #080e1b;
+    --panel: #111d30;
     --blue: #3985ff;
     --cyan: #36c5e8;
-    --green: #35d3a1;
-    --white: #f4f7fc;
+    --text: #f4f7fc;
     --muted: #91a4bd;
 }
 
-html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
-}
+/* GLOBAL BACKGROUND */
 
-.stApp,
+html, body, .stApp,
 [data-testid="stAppViewContainer"],
 [data-testid="stMain"] {
-    background: var(--background) !important;
-    color: var(--white) !important;
+    background: var(--bg) !important;
+    color: var(--text) !important;
+    font-family: 'Inter', sans-serif !important;
 }
 
 [data-testid="stHeader"] {
     background: transparent !important;
 }
 
+.block-container {
+    max-width: 1350px !important;
+    padding: 1.5rem 2rem 3rem !important;
+}
+
 #MainMenu, footer {
     visibility: hidden;
 }
 
-.block-container {
-    max-width: 1350px;
-    padding: 1.5rem 2rem 3rem;
-}
-
-
-/* =========================================
-   NAVIGATION
-========================================= */
+/* BRAND */
 
 .brand {
-    font-size: 27px;
+    font-size: 28px;
     font-weight: 800;
-    letter-spacing: -1px;
     color: white;
 }
 
@@ -118,72 +106,56 @@ html, body, [class*="css"] {
 
 .nav-text {
     text-align: right;
-    padding-top: 10px;
+    color: var(--muted);
     font-size: 12px;
-    color: #9aacc5;
-    font-weight: 600;
-    letter-spacing: 1px;
+    padding-top: 10px;
 }
 
-
-/* =========================================
-   HERO SECTION
-   Unique photographic background
-========================================= */
+/* HERO - PHOTOGRAPHIC BACKGROUND */
 
 .hero {
-    position: relative;
-    overflow: hidden;
-    min-height: 360px;
+    min-height: 350px;
+    padding: 45px;
+    margin: 25px 0 45px;
+    border-radius: 20px;
+    border: 1px solid #263f65;
 
     display: flex;
     flex-direction: column;
     justify-content: center;
 
-    background-image:
+    background:
         linear-gradient(
             90deg,
-            rgba(5, 12, 25, 0.97) 0%,
-            rgba(5, 12, 25, 0.88) 38%,
-            rgba(5, 12, 25, 0.20) 100%
+            rgba(5,12,25,.96),
+            rgba(5,12,25,.72),
+            rgba(5,12,25,.15)
         ),
         url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1800&q=85");
 
     background-size: cover;
-    background-position: center 55%;
-    background-repeat: no-repeat;
-
-    border: 1px solid #263f65;
-    border-radius: 20px;
-
-    padding: 50px;
-    margin: 25px 0 45px;
-
-    box-shadow: 0 15px 45px rgba(0,0,0,.3);
+    background-position: center;
 }
 
 .hero-tag {
     color: #66aaff;
-    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 2.5px;
+    letter-spacing: 2px;
+    font-size: 12px;
 }
 
 .hero h1 {
-    font-size: clamp(34px, 4vw, 51px);
-    font-weight: 800;
     color: white !important;
-    line-height: 1.15;
-    letter-spacing: -2px;
+    font-size: clamp(32px, 4vw, 50px);
+    font-weight: 800;
     max-width: 650px;
-    margin: 18px 0;
+    line-height: 1.2;
 }
 
 .hero p {
     color: #d0dced !important;
-    font-size: 15px;
+    max-width: 550px;
     line-height: 1.8;
-    max-width: 540px;
 }
 
 .hero-line {
@@ -191,149 +163,80 @@ html, body, [class*="css"] {
     height: 5px;
     background: linear-gradient(90deg, #3985ff, #36c5e8);
     border-radius: 10px;
-    margin-top: 20px;
 }
 
-
-/* =========================================
-   SECTION HEADINGS
-========================================= */
+/* HEADINGS */
 
 .section-heading {
     color: white;
-    font-size: 24px;
+    font-size: 25px;
     font-weight: 800;
-    letter-spacing: -.5px;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 
 .section-description {
     color: var(--muted);
     font-size: 13px;
-    line-height: 1.7;
     margin-bottom: 22px;
 }
 
-.sub-heading {
-    font-size: 16px;
-    font-weight: 700;
-    color: white;
-    margin-bottom: 12px;
-}
-
-
-/* =========================================
-   PERFORMANCE SECTION
-   Individual compact metric cards
-========================================= */
+/* PERFORMANCE CARDS */
 
 .performance-card {
-    background: linear-gradient(
-        145deg,
-        #14243b,
-        #101a2c
-    );
-
-    border: 1px solid #2b4262;
-    border-radius: 13px;
-
-    padding: 20px;
+    background: linear-gradient(145deg, #192b45, #101a2c);
+    border: 1px solid #304968;
+    border-radius: 14px;
+    padding: 22px;
     min-height: 110px;
-
-    transition: .2s ease;
-}
-
-.performance-card:hover {
-    border-color: #3985ff;
-    transform: translateY(-3px);
 }
 
 .performance-label {
     color: #91a4bd;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1.4px;
+    letter-spacing: 1px;
 }
 
 .performance-value {
     color: #65a5ff;
-    font-size: 25px;
+    font-size: 26px;
     font-weight: 800;
     margin-top: 12px;
 }
 
 .performance-note {
-    color: #7489a6;
+    color: #91a4bd;
     font-size: 11px;
-    margin-top: 5px;
 }
 
-
-/* =========================================
-   VALUATION FORM SECTION
-   Separate solid navy panel
-========================================= */
+/* FORM */
 
 [data-testid="stForm"] {
-    background: linear-gradient(
-        145deg,
-        #111f34,
-        #0e192a
-    ) !important;
-
+    background: #111f34 !important;
     border: 1px solid #304563 !important;
     border-radius: 18px !important;
-
     padding: 25px !important;
-    box-shadow: 0 15px 35px rgba(0,0,0,.15);
 }
+
+/* FORM HEADINGS */
 
 .form-step {
-    display: flex;
-    align-items: center;
-    gap: 12px;
     color: white;
-    font-size: 16px;
-    font-weight: 700;
-    margin: 12px 0 20px;
-}
-
-.step-number {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 30px;
-    height: 30px;
-
-    background: linear-gradient(135deg, #2563eb, #60a5fa);
-    color: white;
-
-    border-radius: 50%;
-    font-size: 13px;
+    font-size: 17px;
     font-weight: 800;
+    margin: 15px 0 20px;
 }
+
+/* INPUTS */
 
 label,
 [data-testid="stWidgetLabel"] p {
     color: #d5e1f1 !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
 }
-
-
-/* =========================================
-   INPUT FIELDS
-========================================= */
 
 .stSelectbox [data-baseweb="select"] > div {
     background: #1a2940 !important;
     border: 1px solid #344965 !important;
-    border-radius: 9px !important;
-    color: white !important;
-}
-
-.stSelectbox [data-baseweb="select"] * {
     color: white !important;
 }
 
@@ -341,163 +244,87 @@ label,
     background: #1a2940 !important;
     border: 1px solid #344965 !important;
     color: white !important;
-    border-radius: 9px !important;
 }
 
-.stNumberInput button {
-    background: #243752 !important;
-    color: white !important;
-    border-color: #344965 !important;
-}
-
-[data-baseweb="popover"],
-[data-baseweb="menu"],
-[data-baseweb="list"] {
-    background: #17263d !important;
-}
-
-[data-baseweb="menu"] * {
-    color: white !important;
-}
-
-
-/* =========================================
-   PREDICTION BUTTON
-========================================= */
+/* BUTTON */
 
 .stFormSubmitButton button {
-
-    background: linear-gradient(
-        100deg,
-        #2563eb,
-        #3985ff
-    ) !important;
-
-    border: 1px solid #5796ff !important;
-    border-radius: 10px !important;
-
-    height: 53px;
-
+    background: linear-gradient(100deg, #2563eb, #3985ff) !important;
     color: white !important;
-    font-size: 15px !important;
+    border-radius: 10px !important;
+    border: none !important;
+    height: 52px;
     font-weight: 800 !important;
-
-    transition: .2s ease;
 }
 
-.stFormSubmitButton button:hover {
-    box-shadow: 0 5px 25px rgba(37,99,235,.35);
-    transform: translateY(-2px);
-}
-
-
-/* =========================================
-   PREDICTION RESULT
-   Different teal background
-========================================= */
+/* PREDICTION RESULT */
 
 .result-section {
     background:
-        radial-gradient(
-            circle at 90% 0%,
-            rgba(20,184,166,.18),
-            transparent 42%
-        ),
-        linear-gradient(
-            135deg,
-            #102d38,
-            #102033
-        );
+        radial-gradient(circle at top right, rgba(20,184,166,.2), transparent 50%),
+        linear-gradient(135deg, #102d38, #102033);
 
     border: 1px solid #187b7c;
-    border-radius: 19px;
-
+    border-radius: 18px;
     padding: 30px;
-    height: 100%;
     min-height: 280px;
 }
 
 .result-badge {
-    display: inline-block;
-    background: rgba(45,212,191,.12);
-    border: 1px solid rgba(45,212,191,.3);
-
-    padding: 7px 13px;
-    border-radius: 30px;
-
     color: #5eead4;
-    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 1px;
+    font-size: 12px;
 }
 
 .result-label {
     color: #91b5c2;
     font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
     margin-top: 25px;
 }
 
 .result-price {
     color: white;
-    font-size: clamp(32px, 4vw, 44px);
+    font-size: 42px;
     font-weight: 800;
-    margin: 8px 0;
-    letter-spacing: -1px;
 }
 
 .result-rupees {
     color: #a5c4ce;
-    font-size: 14px;
 }
 
 .range-panel {
-    background: rgba(5,15,27,.4);
+    background: rgba(5,15,27,.5);
     border: 1px solid #28627b;
     border-radius: 12px;
-    padding: 17px;
+    padding: 18px;
     margin-top: 25px;
 }
 
 .range-title {
     color: #91b5c2;
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1px;
 }
 
 .range-value {
     color: white;
     font-size: 22px;
     font-weight: 800;
-    margin-top: 8px;
 }
 
-.range-note {
-    color: #91b5c2;
-    font-size: 11px;
-    margin-top: 7px;
-}
-
-
-/* =========================================
-   VEHICLE SUMMARY
-   Independent information panel
-========================================= */
+/* VEHICLE SUMMARY */
 
 .vehicle-summary {
-    background: #121f33;
-    border: 1px solid #2a3f5d;
-    border-radius: 17px;
+    background: #172941;
+    border: 1px solid #304968;
+    border-radius: 18px;
     padding: 25px;
-    height: 100%;
+    min-height: 280px;
 }
 
 .summary-title {
-    font-size: 17px;
-    font-weight: 800;
     color: white;
+    font-size: 18px;
+    font-weight: 800;
     margin-bottom: 20px;
 }
 
@@ -505,15 +332,9 @@ label,
     display: flex;
     justify-content: space-between;
     gap: 10px;
-
     padding: 12px 0;
-    border-bottom: 1px solid #293d58;
-
+    border-bottom: 1px solid #30415b;
     font-size: 12px;
-}
-
-.summary-row:last-child {
-    border-bottom: none;
 }
 
 .summary-label {
@@ -521,52 +342,37 @@ label,
 }
 
 .summary-value {
-    color: #f1f5fb;
+    color: white;
     font-weight: 700;
     text-align: right;
 }
 
-
-/* =========================================
-   INSIGHTS SECTION
-   Blue information banner
-========================================= */
+/* INSIGHTS */
 
 .insight-panel {
-    background: linear-gradient(
-        100deg,
-        #102a47,
-        #12344e
-    );
-
+    background: linear-gradient(100deg, #102a47, #12344e);
     border: 1px solid #275c84;
     border-radius: 14px;
-    padding: 20px;
+    padding: 22px;
     margin-top: 22px;
 }
 
 .insight-title {
     color: #65b7ff;
     font-weight: 800;
-    font-size: 14px;
-    margin-bottom: 8px;
 }
 
 .insight-description {
     color: #c1d5eb;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.8;
 }
 
-
-/* =========================================
-   LIMITATIONS / ABOUT
-   Subtle information section
-========================================= */
+/* ABOUT */
 
 [data-testid="stExpander"] {
-    background: #0e1929 !important;
-    border: 1px solid #263b59 !important;
+    background: #111d30 !important;
+    border: 1px solid #304563 !important;
     border-radius: 12px !important;
 }
 
@@ -574,52 +380,41 @@ label,
     color: white !important;
 }
 
-
-/* =========================================
-   FOOTER
-========================================= */
+/* FOOTER */
 
 .footer {
     background: #0d1727;
     border-top: 1px solid #253751;
-
     margin-top: 45px;
-    padding: 30px 15px;
-
+    padding: 30px;
     text-align: center;
-    color: #7f93ad;
+    color: #91a4bd;
     font-size: 12px;
-    line-height: 2;
 }
 
 .footer-brand {
-    font-size: 23px;
-    font-weight: 800;
     color: white;
-    margin-bottom: 5px;
+    font-size: 24px;
+    font-weight: 800;
 }
 
 .footer-brand span {
     color: #3985ff;
 }
 
-
-/* =========================================
-   DIVIDERS AND RESPONSIVE DESIGN
-========================================= */
-
 hr {
     border-color: #293d58 !important;
 }
 
-@media(max-width: 768px) {
+/* MOBILE */
 
+@media(max-width: 768px) {
     .block-container {
-        padding: 1rem;
+        padding: 1rem !important;
     }
 
     .hero {
-        padding: 30px 22px;
+        padding: 25px;
         min-height: 300px;
     }
 
@@ -630,14 +425,11 @@ hr {
     .result-price {
         font-size: 32px;
     }
-
-    [data-testid="stForm"] {
-        padding: 15px !important;
-    }
 }
 
 </style>
-""", unsafe_allow_html=True)
+""")
+
 
 
 # ============================================================
