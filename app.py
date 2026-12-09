@@ -1,261 +1,292 @@
 
-"""
-Premium Streamlit App: Used Vehicle Price Predictor
 
-Run:
-    streamlit run app.py
-"""
-
+import datetime
 import joblib
 import pandas as pd
 import streamlit as st
 
-import car_features as cf  # Required for joblib pipeline loading
+import car_features as cf  # Required for loading the model
 
-# --------------------------------------------------
-# PAGE CONFIGURATION
-# --------------------------------------------------
+# ------------------------------------------------
+# CONFIGURATION
+# ------------------------------------------------
 
 st.set_page_config(
-    page_title="AutoValue | Vehicle Price Predictor",
+    page_title="AutoValue | Vehicle Valuation",
     page_icon="🚘",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# --------------------------------------------------
+CURRENT_YEAR = datetime.date.today().year
+
+
+# ------------------------------------------------
 # LOAD MODEL
-# --------------------------------------------------
+# ------------------------------------------------
 
 @st.cache_resource
 def load_bundle():
     return joblib.load("car_price_model.joblib")
 
 
-bundle = load_bundle()
-pipeline = bundle["pipeline"]
-meta = bundle["metadata"]
+try:
+    bundle = load_bundle()
+    pipeline = bundle["pipeline"]
+    meta = bundle["metadata"]
+except Exception as e:
+    st.error(f"Unable to load prediction model: {e}")
+    st.stop()
 
 
-# --------------------------------------------------
-# CUSTOM CSS
-# --------------------------------------------------
+# ------------------------------------------------
+# CUSTOM DESIGN
+# ------------------------------------------------
 
 st.markdown("""
 <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
-/* Main application */
 .stApp {
-    background: #0b1120;
-    color: #f1f5f9;
+    background: #f5f7fa;
+    font-family: 'DM Sans', sans-serif;
+    color: #172033;
 }
 
-/* Hide default Streamlit elements */
-#MainMenu {visibility: hidden;}
-footer {visibility: hidden;}
-header {visibility: hidden;}
+#MainMenu, footer, header {
+    visibility: hidden;
+}
 
-/* Main container */
 .block-container {
-    max-width: 1150px;
-    padding-top: 2rem;
+    max-width: 1180px;
+    padding-top: 1.5rem;
     padding-bottom: 3rem;
 }
 
-/* Hero section */
+.brand {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #172033;
+}
+
+.brand span {
+    color: #2563eb;
+}
+
+.nav-text {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
 .hero {
-    background: linear-gradient(120deg, #172554, #1e40af, #2563eb);
-    padding: 40px;
-    border-radius: 22px;
+    background: linear-gradient(110deg, #111c32, #233c65);
+    border-radius: 18px;
+    padding: 45px 38px;
+    color: white;
+    margin-top: 20px;
     margin-bottom: 30px;
-    border: 1px solid rgba(255,255,255,0.1);
 }
 
 .hero-tag {
-    color: #bfdbfe;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    text-transform: uppercase;
+    color: #93c5fd;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
 }
 
 .hero h1 {
-    color: white;
     font-size: 38px;
     font-weight: 800;
-    margin: 12px 0;
+    color: white;
+    line-height: 1.2;
+    margin: 15px 0;
 }
 
 .hero p {
-    color: #dbeafe;
+    color: #cbd5e1;
     font-size: 15px;
-    margin-bottom: 0;
+    max-width: 580px;
+    line-height: 1.7;
 }
 
-/* Section headings */
-.section-heading {
-    color: #f8fafc;
-    font-size: 21px;
-    font-weight: 700;
-    margin: 15px 0 5px 0;
+.section-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #172033;
+    margin-bottom: 5px;
 }
 
-.section-description {
-    color: #94a3b8;
+.section-subtitle {
+    color: #64748b;
     font-size: 13px;
     margin-bottom: 20px;
 }
 
-/* Input cards */
 div[data-testid="stVerticalBlockBorderWrapper"] {
-    background: #131e32;
-    border: 1px solid #263650;
-    border-radius: 16px;
-    padding: 20px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
 }
 
-/* Labels */
 label {
-    color: #cbd5e1 !important;
     font-weight: 600 !important;
-    font-size: 13px !important;
+    color: #334155 !important;
 }
 
-/* Input fields */
-.stNumberInput input,
-.stSelectbox div[data-baseweb="select"] {
-    background-color: #1e293b !important;
-    color: white !important;
-    border-radius: 9px !important;
+.stSelectbox div[data-baseweb="select"],
+.stNumberInput input {
+    background: white !important;
+    border-radius: 8px !important;
 }
 
-/* Primary button */
-.stButton button {
-    background: linear-gradient(90deg, #2563eb, #3b82f6);
+.stButton button,
+.stFormSubmitButton button {
+    background: #2563eb;
+    color: white;
+    border-radius: 9px;
+    height: 49px;
+    font-weight: 700;
+    border: none;
+}
+
+.stButton button:hover,
+.stFormSubmitButton button:hover {
+    background: #1d4ed8;
     color: white;
     border: none;
-    border-radius: 10px;
-    height: 52px;
-    font-size: 16px;
-    font-weight: 700;
-    transition: 0.2s;
 }
 
-.stButton button:hover {
-    background: linear-gradient(90deg, #1d4ed8, #2563eb);
-    border: none;
-    transform: translateY(-2px);
-}
-
-/* Result card */
 .result-card {
-    background: linear-gradient(135deg, #123b35, #14532d);
-    border: 1px solid #22c55e;
-    border-radius: 18px;
-    padding: 30px;
-    margin-top: 25px;
-    text-align: center;
+    background: white;
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+    padding: 28px;
+    margin-top: 20px;
 }
 
 .result-label {
-    color: #bbf7d0;
-    font-size: 13px;
+    color: #64748b;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 2px;
+    letter-spacing: 1.2px;
 }
 
 .result-price {
-    color: #ffffff;
-    font-size: 40px;
+    font-size: 38px;
     font-weight: 800;
-    margin: 12px 0;
+    color: #166534;
+    margin: 10px 0;
 }
 
-.result-sub {
-    color: #bbf7d0;
-    font-size: 14px;
+.result-description {
+    color: #64748b;
+    font-size: 13px;
 }
 
-/* Metric cards */
-.metric-card {
-    background: #131e32;
-    border: 1px solid #263650;
-    padding: 20px;
-    border-radius: 14px;
-    text-align: center;
+.metric-box {
+    background: white;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
 }
 
 .metric-label {
-    color: #94a3b8;
-    font-size: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
 }
 
 .metric-value {
-    color: #60a5fa;
-    font-size: 25px;
+    font-size: 22px;
     font-weight: 800;
+    color: #1e40af;
     margin-top: 8px;
 }
 
-/* Footer */
 .footer {
+    border-top: 1px solid #e2e8f0;
     text-align: center;
-    color: #64748b;
+    color: #94a3b8;
     font-size: 12px;
+    padding-top: 25px;
     margin-top: 45px;
-    padding: 20px;
-    border-top: 1px solid #263650;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
 
-# --------------------------------------------------
-# HERO SECTION
-# --------------------------------------------------
+# ------------------------------------------------
+# NAVIGATION
+# ------------------------------------------------
+
+nav1, nav2 = st.columns([3, 2])
+
+with nav1:
+    st.markdown(
+        '<div class="brand">AUTO<span>VALUE</span></div>',
+        unsafe_allow_html=True
+    )
+
+with nav2:
+    st.markdown(
+        '<div style="text-align:right;padding-top:8px" class="nav-text">'
+        'VEHICLE VALUATION &nbsp;&nbsp; ABOUT'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+
+# ------------------------------------------------
+# HERO
+# ------------------------------------------------
 
 st.markdown("""
 <div class="hero">
-    <div class="hero-tag">SMART AUTOMOTIVE TECHNOLOGY</div>
-    <h1>🚘 AutoValue</h1>
+    <div class="hero-tag">SMART VEHICLE VALUATION</div>
+    <h1>Know what your vehicle is worth.</h1>
     <p>
-        Discover what your vehicle is worth.
-        Get an estimated resale price using machine learning.
+        Get an estimated resale value using machine learning.
+        Enter your vehicle information and receive a valuation
+        based on its specifications and usage history.
     </p>
 </div>
 """, unsafe_allow_html=True)
 
 
-# --------------------------------------------------
-# MODEL PERFORMANCE
-# --------------------------------------------------
-
-st.markdown('<div class="section-heading">Model Performance</div>',
-            unsafe_allow_html=True)
+# ------------------------------------------------
+# MODEL INFORMATION
+# ------------------------------------------------
 
 st.markdown(
-    '<div class="section-description">'
-    'Performance metrics from the trained prediction model.'
+    '<div class="section-title">Our valuation model</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="section-subtitle">'
+    'Transparency about the technology behind your estimate.'
     '</div>',
     unsafe_allow_html=True
 )
 
-m1, m2, m3 = st.columns(3)
+c1, c2, c3 = st.columns(3)
 
-with m1:
+with c1:
     st.markdown(f"""
-    <div class="metric-card">
+    <div class="metric-box">
         <div class="metric-label">MODEL</div>
-        <div class="metric-value" style="font-size:19px">
+        <div class="metric-value" style="font-size:17px">
             {meta['model_name']}
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-with m2:
+with c2:
     st.markdown(f"""
-    <div class="metric-card">
+    <div class="metric-box">
         <div class="metric-label">TEST R² SCORE</div>
         <div class="metric-value">
             {meta['test_metrics']['R2']:.2f}
@@ -263,10 +294,10 @@ with m2:
     </div>
     """, unsafe_allow_html=True)
 
-with m3:
+with c3:
     st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-label">AVERAGE ERROR</div>
+    <div class="metric-box">
+        <div class="metric-label">TEST MAE</div>
         <div class="metric-value">
             ₹{meta['test_metrics']['MAE (lakhs)']:.2f} L
         </div>
@@ -274,34 +305,33 @@ with m3:
     """, unsafe_allow_html=True)
 
 
-# --------------------------------------------------
-# VEHICLE INPUT SECTION
-# --------------------------------------------------
+# ------------------------------------------------
+# VEHICLE VALUATION FORM
+# ------------------------------------------------
 
 st.markdown("---")
 
 st.markdown(
-    '<div class="section-heading">Vehicle Information</div>',
+    '<div class="section-title">Vehicle information</div>',
     unsafe_allow_html=True
 )
 
 st.markdown(
-    '<div class="section-description">'
-    'Enter the details below to estimate your vehicle resale value.'
+    '<div class="section-subtitle">'
+    'Provide accurate information for a more meaningful estimate.'
     '</div>',
     unsafe_allow_html=True
 )
 
-with st.form("vehicle_prediction_form"):
+with st.form("valuation_form"):
 
-    # Vehicle details
-    st.markdown("### 🚗 Basic Details")
+    st.markdown("### 01 — Basic vehicle details")
 
     col1, col2 = st.columns(2)
 
     with col1:
         car_name = st.selectbox(
-            "Vehicle Model",
+            "Vehicle model",
             meta["known_car_names"],
             index=(
                 meta["known_car_names"].index("city")
@@ -312,43 +342,33 @@ with st.form("vehicle_prediction_form"):
         year_min, year_max = meta["year_range"]
 
         year = st.number_input(
-            "Year of Manufacture",
+            "Manufacturing year",
             min_value=int(year_min),
-            max_value=2026,
-            value=min(2016, int(year_max)),
+            max_value=CURRENT_YEAR,
+            value=min(2016, CURRENT_YEAR, int(year_max)),
             step=1
         )
 
         present_price = st.number_input(
-            "Present Price (₹ Lakhs)",
+            "Reference new vehicle price (₹ Lakhs)",
             min_value=0.1,
             max_value=150.0,
             value=8.0,
             step=0.1,
-            help="Estimated new vehicle ex-showroom price."
-        )
-
-        driven_kms = st.number_input(
-            "Kilometres Driven",
-            min_value=0,
-            max_value=600000,
-            value=30000,
-            step=1000
+            help=(
+                "Use the reference price definition from your training "
+                "dataset, not an assumed live showroom price."
+            )
         )
 
     with col2:
         fuel = st.selectbox(
-            "Fuel Type",
+            "Fuel type",
             meta["fuel_types"],
             index=(
                 meta["fuel_types"].index("Petrol")
                 if "Petrol" in meta["fuel_types"] else 0
             )
-        )
-
-        seller = st.selectbox(
-            "Seller Type",
-            meta["seller_types"]
         )
 
         transmission = st.selectbox(
@@ -360,23 +380,57 @@ with st.form("vehicle_prediction_form"):
             )
         )
 
-        owner = st.selectbox(
-            "Previous Owners",
-            [0, 1, 2, 3],
-            help="0 = First owner"
+    st.markdown("---")
+    st.markdown("### 02 — Usage and ownership")
+
+    col3, col4 = st.columns(2)
+
+    with col3:
+        driven_kms = st.number_input(
+            "Total kilometres driven",
+            min_value=0,
+            max_value=600000,
+            value=30000,
+            step=1000
         )
+
+        owner = st.selectbox(
+            "Number of previous owners",
+            [0, 1, 2, 3],
+            help="0 means first owner."
+        )
+
+    with col4:
+        seller = st.selectbox(
+            "Seller category",
+            meta["seller_types"]
+        )
+
+        st.markdown("""
+        <div style="padding:12px;background:#f1f5f9;
+                    border-radius:9px;margin-top:10px">
+            <div style="font-size:12px;color:#64748b">
+                VALUATION INFORMATION
+            </div>
+            <div style="font-size:13px;color:#334155;
+                        margin-top:6px">
+                The estimate uses the vehicle features supported
+                by the trained machine learning model.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
 
     st.markdown("---")
 
     submitted = st.form_submit_button(
-        "⚡  Predict Vehicle Price",
+        "Calculate estimated vehicle value →",
         use_container_width=True
     )
 
 
-# --------------------------------------------------
+# ------------------------------------------------
 # PREDICTION
-# --------------------------------------------------
+# ------------------------------------------------
 
 if submitted:
 
@@ -391,83 +445,179 @@ if submitted:
         "Owner": int(owner)
     }])
 
-    price = float(pipeline.predict(row)[0])
+    try:
+        price = float(pipeline.predict(row)[0])
 
-    st.markdown(f"""
-    <div class="result-card">
-        <div class="result-label">YOUR ESTIMATED RESALE VALUE</div>
-        <div class="result-price">₹ {price:.2f} Lakhs</div>
-        <div class="result-sub">
-            Approximately ₹ {price * 100000:,.0f}
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    # Warnings
-    if year > year_max or year < year_min:
-        st.warning(
-            f"Year is outside the training range "
-            f"({year_min}–{year_max}). Treat this estimate with caution."
+        st.markdown("---")
+        st.markdown(
+            '<div class="section-title">Your valuation result</div>',
+            unsafe_allow_html=True
         )
 
-    if price > present_price:
-        st.warning(
-            "The estimated resale price exceeds the new vehicle price. "
-            "Please verify your inputs."
-        )
+        if price < 0:
+            st.error(
+                "The model returned a negative price. "
+                "This is not a valid valuation. "
+                "Consider retraining or improving the model."
+            )
+        else:
 
-    if price < 0:
-        st.warning(
-            "The model returned a negative price. "
-            "This is not a valid resale valuation."
-        )
+            mae = float(meta["test_metrics"]["MAE (lakhs)"])
+
+            lower = max(0, price - mae)
+            upper = price + mae
+
+            # Vehicle result
+            left, right = st.columns([1.3, 1])
+
+            with left:
+
+                st.markdown(f"""
+                <div class="result-card">
+                    <div class="result-label">
+                        ESTIMATED RESALE VALUE
+                    </div>
+                    <div class="result-price">
+                        ₹ {price:.2f} Lakh
+                    </div>
+                    <div class="result-description">
+                        Approximately ₹ {price * 100000:,.0f}
+                    </div>
+                    <hr style="border:0;border-top:1px solid #e2e8f0">
+                    <div style="color:#64748b;font-size:12px">
+                        Indicative MAE-based error band
+                    </div>
+                    <div style="font-size:21px;font-weight:700;
+                                color:#172033;margin-top:8px">
+                        ₹ {lower:.2f} – {upper:.2f} Lakh
+                    </div>
+                    <div class="result-description">
+                        Prediction ± test-set MAE. This is not
+                        a statistical confidence interval.
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            with right:
+
+                st.markdown("#### Vehicle summary")
+
+                st.markdown(f"""
+                <div class="metric-box">
+                    <div class="metric-label">MODEL</div>
+                    <div style="font-weight:700">{car_name}</div>
+                    <hr>
+                    <div class="metric-label">MANUFACTURING YEAR</div>
+                    <div style="font-weight:700">{int(year)}</div>
+                    <hr>
+                    <div class="metric-label">KILOMETRES DRIVEN</div>
+                    <div style="font-weight:700">
+                        {driven_kms:,} km
+                    </div>
+                    <hr>
+                    <div class="metric-label">FUEL / TRANSMISSION</div>
+                    <div style="font-weight:700">
+                        {fuel} / {transmission}
+                    </div>
+                    <hr>
+                    <div class="metric-label">PREVIOUS OWNERS</div>
+                    <div style="font-weight:700">{owner}</div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            # Input and model warnings
+            if year < year_min or year > year_max:
+                st.warning(
+                    f"This vehicle's manufacturing year is outside "
+                    f"the training range ({year_min}–{year_max}). "
+                    "The estimate may be less reliable."
+                )
+
+            if driven_kms > 250000:
+                st.warning(
+                    "The mileage is relatively high. "
+                    "Check whether similar mileage values exist "
+                    "in the training data."
+                )
+
+            if price > present_price:
+                st.warning(
+                    "The predicted resale value exceeds the reference "
+                    "new price. Verify your inputs and treat this result "
+                    "with caution."
+                )
+
+            st.info(
+                "This is a machine-learning estimate, not a confirmed "
+                "market quotation. Actual resale value depends on "
+                "condition, location, service history, demand and other "
+                "factors not included in this model."
+            )
+
+    except Exception as e:
+        st.error(f"Prediction failed: {e}")
 
 
-# --------------------------------------------------
-# ABOUT MODEL
-# --------------------------------------------------
+# ------------------------------------------------
+# ABOUT SECTION
+# ------------------------------------------------
 
 st.markdown("---")
 
-with st.expander("ℹ️ About AutoValue"):
+with st.expander("About the valuation technology"):
 
     st.markdown("""
-    ### How does it work?
+    ### How AutoValue works
 
-    AutoValue uses a trained machine learning regression pipeline
-    to estimate the resale price of used vehicles.
+    AutoValue uses a trained regression model to estimate
+    used vehicle selling prices.
 
-    **Features used:**
+    **Model inputs**
     - Vehicle model
-    - Year of manufacture
-    - Present price
+    - Manufacturing year
+    - Reference new vehicle price
     - Kilometres driven
     - Fuel type
-    - Seller type
-    - Transmission type
+    - Seller category
+    - Transmission
     - Previous owners
 
-    **Limitations:**
+    **Dataset limitations**
 
-    - Does not consider vehicle condition.
-    - Does not consider accident history.
-    - Does not consider location or city.
-    - Does not directly consider engine size or horsepower.
+    - Approximately 300 vehicle listings.
+    - Training data represents the Indian market.
+    - Vehicle condition is not included.
+    - Accident and service history are not included.
+    - Location and regional market demand are not included.
+    - Horsepower and engine specifications are not included.
 
-    **Note:** The predicted value is an estimate, not a guaranteed
-    market valuation.
+    **Understanding the metrics**
+
+    - R² measures how much variation in test-set prices
+      the model explains.
+    - MAE measures the average absolute prediction error
+      on the test set.
+    - The displayed error band is a simple MAE-based
+      reference, not a guaranteed range.
+
+    AutoValue does not currently access live vehicle listings.
     """)
 
 
-# --------------------------------------------------
+# ------------------------------------------------
 # FOOTER
-# --------------------------------------------------
+# ------------------------------------------------
 
 st.markdown("""
 <div class="footer">
-    <b>AutoValue</b> · Machine Learning Based Vehicle Price Prediction
+    <div style="font-size:17px;font-weight:800;color:#334155">
+        AUTO<span style="color:#2563eb">VALUE</span>
+    </div>
+    <br>
+    Intelligent Vehicle Price Estimation
     <br><br>
     Built with Python · Pandas · Scikit-learn · Streamlit
+    <br><br>
+    © 2026 AutoValue. Estimates are for informational purposes only.
 </div>
 """, unsafe_allow_html=True)
-
